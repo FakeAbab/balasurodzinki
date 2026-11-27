@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bartek Balas – 27 Września | Oficjalne Centrum Świętowania</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Reset i zmienne CSS */
+        :root {
+            --bg-primary: #0b0e17;
+            --bg-secondary: #131826;
+            --bg-card: rgba(23, 29, 46, 0.75);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-amber: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --gradient-main: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #f59e0b 100%);
+            --gradient-glow: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.1) 45%, transparent 70%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                var(--gradient-glow),
+                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Canvas dla konfetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Kontener główny */
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Pasek statusu na górze */
+        .top-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            color: #c4b5fd;
+            padding: 0.45rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(8px);
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-emerald);
+            animation: pulse 2s infinite;
+        }
+
+        /* Sekcja Hero */
+        .hero {
+            text-align: center;
+            padding: 2rem 0 3.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .gradient-text {
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+            color: var(--text-secondary);
+            max-width: 640px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .date-pill {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fcd34d;
+            padding: 0.2rem 0.75rem;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        /* Odliczanie (Countdown) */
+        .countdown-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 24px;
+            padding: 2rem 1.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+            font-weight: 600;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .time-box {
+            background: rgba(11, 14, 23, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 1.25rem 0.5rem;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .time-box:hover {
+            transform: translateY(-4px);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .time-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .time-unit {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .birthday-celebration-banner {
+            display: none;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.25));
+            border-radius: 16px;
+            border: 1px solid rgba(236, 72, 153, 0.5);
+        }
+
+        .birthday-celebration-banner h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        /* Układ sekcji */
+        .section {
+            margin-top: 3.5rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Karty faktów (Grid) */
+        .facts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .fact-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            padding: 1.75rem;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--gradient-main);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .fact-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        .fact-card:hover::before {
+            opacity: 1;
+        }
+
+        .fact-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.65rem;
+            border-radius: 14px;
+        }
+
+        .fact-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.6rem;
+            color: #f1f5f9;
+        }
+
+        .fact-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .strike-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.85rem;
+        }
+
+        .badge-wrong {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            text-decoration: line-through;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-right {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            font-weight: 700;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        /* Sekcja interaktywna: Generator życzeń + Tort */
+        .interactive-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+        }
+
+        .panel-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .panel-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Box na życzenia */
+        .wish-display {
+            background: rgba(11, 14, 23, 0.8);
+            border: 1px dashed rgba(139, 92, 246, 0.45);
+            border-radius: 16px;
+            padding: 1.5rem;
+            min-height: 135px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            margin-bottom: 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .wish-display.pop {
+            transform: scale(1.02);
+            border-color: var(--accent-pink);
+        }
+
+        /* Przyciski */
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .btn-primary {
+            flex: 1;
+            min-width: 200px;
+            background: var(--gradient-main);
+            color: white;
+            border: none;
+            padding: 0.95rem 1.5rem;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 14px 30px -5px rgba(236, 72, 153, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 0.95rem 1.25rem;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.13);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Wirtualny Tort CSS */
+        .cake-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 0 0.5rem;
+            position: relative;
+        }
+
+        .cake-container {
+            position: relative;
+            width: 220px;
+            height: 175px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Świeczki */
+        .candles-row {
+            display: flex;
+            gap: 24px;
+            margin-bottom: -4px;
+            z-index: 3;
+        }
+
+        .candle {
+            width: 12px;
+            height: 42px;
+            background: repeating-linear-gradient(
+                45deg,
+                #fff,
+                #fff 5px,
+                #ec4899 5px,
+                #ec4899 10px
+            );
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .candle:nth-child(2) {
+            background: repeating-linear-gradient(
+                45deg,
+                #fff,
+                #fff 5px,
+                #8b5cf6 5px,
+                #8b5cf6 10px
+            );
+            height: 48px;
+        }
+
+        .candle:nth-child(3) {
+            background: repeating-linear-gradient(
+                45deg,
+                #fff,
+                #fff 5px,
+                #06b6d4 5px,
+                #06b6d4 10px
+            );
+        }
+
+        .wick {
+            width: 2px;
+            height: 6px;
+            background: #334155;
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .flame {
+            width: 14px;
+            height: 22px;
+            background: radial-gradient(ellipse at bottom, #fff 0%, #fde047 40%, #f97316 85%, transparent 100%);
+            border-radius: 50% 50% 35% 35%;
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 16px #f59e0b, 0 0 30px #f97316;
+            animation: flicker 0.9s infinite alternate ease-in-out;
+            transform-origin: bottom center;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .candle:nth-child(2) .flame {
+            animation-delay: 0.25s;
+        }
+
+        .candle:nth-child(3) .flame {
+            animation-delay: 0.5s;
+        }
+
+        /* Stan zdmuchnięty */
+        .candle.blown .flame {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.1);
+            animation: none;
+        }
+
+        .smoke {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: rgba(203, 213, 225, 0.7);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .candle.blown .smoke {
+            animation: smokeRise 1.4s ease-out forwards;
+        }
+
+        /* Warstwy tortu */
+        .cake-top {
+            width: 150px;
+            height: 44px;
+            background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+            border-radius: 14px 14px 4px 4px;
+            position: relative;
+            z-index: 2;
+            box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Polewa */
+        .icing {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 16px;
+            background: #fdf2f8;
+            border-radius: 14px 14px 8px 8px;
+        }
+
+        .icing::after {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 12px;
+            width: 14px;
+            height: 12px;
+            background: #fdf2f8;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 28px 2px 0 #fdf2f8, 56px -1px 0 #fdf2f8, 86px 3px 0 #fdf2f8, 112px 0 0 #fdf2f8;
+        }
+
+        .cake-bottom {
+            width: 195px;
+            height: 56px;
+            background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%);
+            border-radius: 12px 12px 8px 8px;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cake-tag {
+            background: rgba(11, 14, 23, 0.65);
+            color: #fde047;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            letter-spacing: 0.05em;
+            border: 1px solid rgba(253, 224, 71, 0.3);
+        }
+
+        .cake-plate {
+            width: 230px;
+            height: 12px;
+            background: linear-gradient(90deg, #475569, #94a3b8, #475569);
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .cake-status {
+            margin-top: 1.25rem;
+            text-align: center;
+            min-height: 54px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cake-hint {
+            font-size: 0.9rem;
+            color: #fcd34d;
+            font-weight: 600;
+        }
+
+        .wish-granted-msg {
+            display: none;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+            padding: 0.65rem 1rem;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .relight-btn {
+            display: none;
+            margin-top: 0.6rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            text-decoration: underline;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .relight-btn:hover {
+            color: #fff;
+        }
+
+        /* Toast powiadomienie (zamiast alert) */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            padding: 0.85rem 1.25rem;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Stopka */
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-card);
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        footer span {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        /* Animacje */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.25); }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+            50% { transform: translateX(-50%) scale(1.08, 0.95) rotate(2deg); }
+            100% { transform: translateX(-50%) scale(0.96, 1.06) rotate(-1deg); }
+        }
+
+        @keyframes smokeRise {
+            0% {
+                opacity: 0.8;
+                transform: translate(-50%, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-30%, -45px) scale(3.5);
+            }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Responsywność */
+        @media (max-width: 768px) {
+            .interactive-split {
+                grid-template-columns: 1fr;
+            }
+            .countdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .panel-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Płótno dla konfetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Powiadomienie Toast -->
+    <div id="toast" class="toast">📋 Skopiowano życzenia do schowka!</div>
+
+    <main class="container">
+        <!-- Sekcja Hero -->
+        <header class="hero">
+            <div class="top-badge">
+                <span class="pulse-dot"></span>
+                <span>Status daty: Zweryfikowana po 4 nieudanych próbach AI</span>
+            </div>
+
+            <h1>
+                Wszystkiego Najlepszego,<br>
+                <span class="gradient-text">Bartek Balas!</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Oficjalne, komisyjnie zatwierdzone centrum obchodów jedynej słusznej daty w kalendarzu: 
+                <span class="date-pill">27 Września</span>. Zero zgadywania, 100% świętowania.
+            </p>
+
+            <!-- Odliczanie na żywo -->
+            <div class="countdown-wrapper">
+                <div id="countdown-header" class="countdown-label">
+                    ⏳ Odliczanie do najbliższego 27 września
+                </div>
+
+                <div id="countdown-grid" class="countdown-grid">
+                    <div class="time-box">
+                        <div class="time-value" id="days">00</div>
+                        <div class="time-unit">Dni</div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-value" id="hours">00</div>
+                        <div class="time-unit">Godzin</div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-value" id="minutes">00</div>
+                        <div class="time-unit">Minut</div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-value" id="seconds">00</div>
+                        <div class="time-unit">Sekund</div>
+                    </div>
+                </div>
+
+                <div id="celebration-banner" class="birthday-celebration-banner">
+                    <h2>🎉 DZIŚ JEST 27 WRZEŚNIA! 🎉</h2>
+                    <p>Alarm urodzinowy uruchomiony! Bartek Balas oficjalnie obchodzi dziś swoje święto. Tort obowiązkowy!</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sekcja: Komisyjnie zatwierdzone fakty -->
+        <section class="section">
+            <div class="section-header">
+                <h2>📜 Komisyjnie zatwierdzone fakty o 27 września</h2>
+                <p>Zestawienie twardych danych, z którymi nie dyskutuje nawet zaawansowany model językowy.</p>
+            </div>
+
+            <div class="facts-grid">
+                <article class="fact-card">
+                    <div class="fact-icon">🤖</div>
+                    <h3>Test odporności na AI</h3>
+                    <p>
+                        Sztuczna inteligencja potrzebowała aż czterech ślepych strzałów i ocaliła komuś budżet na subskrypcję, zanim prawda wyszła na jaw.
+                    </p>
+                    <div class="strike-dates">
+                        <span class="badge-wrong">14 maja</span>
+                        <span class="badge-wrong">18 listopada</span>
+                        <span class="badge-wrong">4 listopada</span>
+                        <span class="badge-wrong">12 listopada</span>
+                        <span class="badge-right">✓ 27 września</span>
+                    </div>
+                </article>
+
+                <article class="fact-card">
+                    <div class="fact-icon">🍂</div>
+                    <h3>Złoty punkt wejścia w jesień</h3>
+                    <p>
+                        27 września to idealny moment w roku: wakacyjne upały już nie męczą, a do zimowego odśnieżania jest jeszcze bezpiecznie daleko. Strategiczny wybór.
+                    </p>
+                </article>
+
+                <article class="fact-card">
+                    <div class="fact-icon">🎂</div>
+                    <h3>Prawo do podwójnego kawałka</h3>
+                    <p>
+                        Zgodnie z niepisanym kodeksem towarzyskim, Bartek Balas ma w ten dzień pełny immunitet na liczenie kalorii oraz obowiązek przyjmowania życzeń.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Sekcja interaktywna: Generator życzeń + Wirtualny Tort -->
+        <section class="section">
+            <div class="interactive-split">
+                <!-- Generator życzeń i konfetti -->
+                <div class="panel-card">
+                    <div>
+                        <h3 class="panel-title">🎊 Generator Życzeń dla Bartka</h3>
+                        <p class="panel-desc">
+                            Kliknij przycisk, aby odpalić uroczystą salwę konfetti i wylosować dedykowane życzenia na kolejny rok.
+                        </p>
+
+                        <div id="wish-box" class="wish-display">
+                            „Sto lat, Bartek! Oby w życiu wszystko trafiało w dziesiątkę za pierwszym razem – w przeciwieństwie do AI zgadującego Twoje urodziny!”
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="confetti-wish-btn" class="btn-primary">
+                            <span>🎉 Odpal konfetti / Złóż życzenia</span>
+                        </button>
+                        <button id="copy-wish-btn" class="btn-secondary" title="Skopiuj życzenia">
+                            <span>📋 Kopiuj</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interaktywny Tort -->
+                <div class="panel-card">
+                    <div>
+                        <h3 class="panel-title">🕯️ Wirtualny Tort Urodzinowy</h3>
+                        <p class="panel-desc">
+                            Pomyśl życzenie (np. o darmowym Gemini Premium albo wygranej w lotka) i kliknij w świeczki, aby je zdmuchnąć!
+                        </p>
+                    </div>
+
+                    <div class="cake-stage">
+                        <div id="cake-interactive" class="cake-container" role="button" tabindex="0" aria-label="Zdmuchnij świeczki na torcie">
+                            <div class="candles-row">
+                                <div class="candle">
+                                    <div class="wick"></div>
+                                    <div class="flame"></div>
+                                    <div class="smoke"></div>
+                                </div>
+                                <div class="candle">
+                                    <div class="wick"></div>
+                                    <div class="flame"></div>
+                                    <div class="smoke"></div>
+                                </div>
+                                <div class="candle">
+                                    <div class="wick"></div>
+                                    <div class="flame"></div>
+                                    <div class="smoke"></div>
+                                </div>
+                            </div>
+
+                            <div class="cake-top">
+                                <div class="icing"></div>
+                            </div>
+                            <div class="cake-bottom">
+                                <span class="cake-tag">27.09 • BARTEK</span>
+                            </div>
+                            <div class="cake-plate"></div>
+                        </div>
+
+                        <div class="cake-status">
+                            <div id="cake-hint" class="cake-hint">👆 Kliknij tort lub świeczki, żeby zdmuchnąć!</div>
+                            <div id="wish-granted" class="wish-granted-msg">
+                                ✨ Pffft! Świeczki zdmuchnięte – życzenie wysłane do realizacji!
+                            </div>
+                            <button id="relight-btn" class="relight-btn">Zapal świeczki ponownie</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>
+                Zaprojektowano specjalnie dla <span>Bartka Balasa</span> na okoliczność <span>27 września</span>. 
+                Zbudowano bez naruszania budżetu na Gemini Premium. 🚀
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        /**
+         * 1. ODLICZANIE DO NAJBLIŻSZEGO 27 WRZEŚNIA
+         */
+        function updateCountdown() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth(); // 0 = Styczeń, 8 = Wrzesień
+            const currentDay = now.getDate();
+
+            const countdownGrid = document.getElementById('countdown-grid');
+            const countdownHeader = document.getElementById('countdown-header');
+            const celebrationBanner = document.getElementById('celebration-banner');
+
+            // Sprawdzenie czy dzisiaj jest 27 września
+            if (currentMonth === 8 && currentDay === 27) {
+                countdownGrid.style.display = 'none';
+                countdownHeader.style.display = 'none';
+                celebrationBanner.style.display = 'block';
+                return;
+            } else {
+                countdownGrid.style.display = 'grid';
+                countdownHeader.style.display = 'block';
+                celebrationBanner.style.display = 'none';
+            }
+
+            // Ustalenie docelowego 27 września (w tym roku lub w przyszłym)
+            let targetYear = currentYear;
+            if (currentMonth > 8 || (currentMonth === 8 && currentDay > 27)) {
+                targetYear = currentYear + 1;
+            }
+
+            const targetDate = new Date(targetYear, 8, 27, 0, 0, 0);
+            const diff = targetDate - now;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            countdownHeader.textContent = `⏳ Odliczanie do 27 września ${targetYear}`;
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /**
+         * 2. SYSTEM KONFETTI (CANVAS)
+         */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const confettiColors = ['#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#fde047'];
+
+        function launchConfetti(count = 130) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: window.innerWidth * (0.2 + Math.random() * 0.6),
+                    y: window.innerHeight * 0.55,
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: -Math.random() * 16 - 6,
+                    size: Math.random() * 8 + 5,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.42,
+                    drag: 0.98,
+                    shape: Math.random() > 0.5 ? 'rect' : 'circle'
+                });
+            }
+
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                p.vx *= p.drag;
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotationSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+
+                if (p.shape === 'rect') {
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                if (p.y > canvas.height + 30) {
+                    particles.splice(index, 1);
+                }
+            });
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+
+        /**
+         * 3. GENERATOR HUMORYSTYCZNYCH ŻYCZEŃ
+         */
+        const wishes = [
+            "„Sto lat, Bartek! Oby w życiu wszystko trafiało w dziesiątkę za pierwszym razem – w przeciwieństwie do AI zgadującego Twoje urodziny!”",
+            "„Żeby kawa zawsze była ciepła, Wi-Fi miało pełny zasięg, a wszystkie projekty składały się bez najmniejszego błędu!”",
+            "„Wszystkiego najlepszego z okazji 27 września! Niech portfel puchnie tak skutecznie, jak zaoszczędzony hajs na subskrypcjach!”",
+            "„Sto lat, Bartek Balas! Dużo zdrowia, zero stresu i tyle wolnego czasu, żebyś mógł go marnować dokładnie tak, jak lubisz.”",
+            "„Oby każdy Twój plan wypalał lepiej niż wrzesień w kalendarzu, a jedynym zmartwieniem było to, jaki smak tortu wybrać!”",
+            "„Najlepszego, Bartek! Niech szczęście trzyma się Ciebie bardziej uparcie niż algorytmy trzymały się listopada!”",
+            "„Zdrowia, sukcesów i epickich przygód – niech każdy kolejny rok po 27 września będzie lepszy od poprzedniego!”"
+        ];
+
+        let lastWishIndex = 0;
+        const wishBox = document.getElementById('wish-box');
+        const confettiWishBtn = document.getElementById('confetti-wish-btn');
+        const copyWishBtn = document.getElementById('copy-wish-btn');
+        const toast = document.getElementById('toast');
+
+        confettiWishBtn.addEventListener('click', () => {
+            launchConfetti(140);
+
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * wishes.length);
+            } while (newIndex === lastWishIndex && wishes.length > 1);
+
+            lastWishIndex = newIndex;
+            wishBox.textContent = wishes[newIndex];
+
+            wishBox.classList.remove('pop');
+            void wishBox.offsetWidth; // trigger reflow
+            wishBox.classList.add('pop');
+        });
+
+        copyWishBtn.addEventListener('click', () => {
+            const textToCopy = wishBox.textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2600);
+        });
+
+        /**
+         * 4. INTERAKTYWNY TORT ZE ŚWIECZKAMI
+         */
+        const cakeContainer = document.getElementById('cake-interactive');
+        const candles = document.querySelectorAll('.candle');
+        const cakeHint = document.getElementById('cake-hint');
+        const wishGranted = document.getElementById('wish-granted');
+        const relightBtn = document.getElementById('relight-btn');
+        let candlesBlown = false;
+
+        function blowOutCandles() {
+            if (candlesBlown) return;
+            candlesBlown = true;
+
+            candles.forEach((candle, idx) => {
+                setTimeout(() => {
+                    candle.classList.add('blown');
+                }, idx * 90);
+            });
+
+            cakeHint.style.display = 'none';
+            wishGranted.style.display = 'block';
+            relightBtn.style.display = 'inline-block';
+            launchConfetti(100);
+        }
+
+        function relightCandles(e) {
+            e.stopPropagation();
+            candlesBlown = false;
+            candles.forEach(candle => candle.classList.remove('blown'));
+            wishGranted.style.display = 'none';
+            relightBtn.style.display = 'none';
+            cakeHint.style.display = 'block';
+        }
+
+        cakeContainer.addEventListener('click', blowOutCandles);
+        cakeContainer.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                blowOutCandles();
+            }
+        });
+        relightBtn.addEventListener('click', relightCandles);
+
+        // Delikatne powitalne konfetti po załadowaniu strony
+        window.addEventListener('load', () => {
+            setTimeout(() => launchConfetti(70), 400);
+        });
+    </script>
+</body>
+</html>
